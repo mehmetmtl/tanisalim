@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tanışalım mı?</title>
+  <style>
+    :root {
+      --bg: #f6f3fb;
+      --card: #ffffff;
+      --text: #22202b;
+      --muted: #6c677d;
+      --yes: #7c5cff;
+      --yes-hover: #6747f5;
+      --no: #e9e6f2;
+      --no-text: #4a455c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #efeaff, var(--bg));
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(45, 32, 95, 0.12);
+    }
+
+    .visual {
+      width: 170px;
+      height: 170px;
+      margin: 0 auto 20px;
+      border-radius: 20px;
+      background: #f7f5fc;
+      display: grid;
+      place-items: center;
+      font-size: 84px;
+      user-select: none;
+      transition: transform 0.25s ease;
+    }
+
+    .visual.pop {
+      transform: scale(1.08) rotate(-2deg);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 15px;
+      min-height: 22px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      min-height: 64px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 22px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+    }
+
+    #yesBtn {
+      background: var(--yes);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(124, 92, 255, 0.3);
+    }
+
+    #yesBtn:hover {
+      background: var(--yes-hover);
+    }
+
+    #noBtn {
+      background: var(--no);
+      color: var(--no-text);
+    }
+
+    .celebrate {
+      animation: pulse 0.8s ease infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div id="visual" class="visual">🐱</div>
+    <h1 id="title">Tanışalım mı?</h1>
+    <p id="subtitle">Küçük bir sohbet için ne dersin?</p>
+
+    <div class="actions" id="actions">
+      <button id="yesBtn" type="button">Evet</button>
+      <button id="noBtn" type="button">Hayır</button>
+    </div>
+  </main>
+
+  <script>
+    const steps = [
+      { emoji: "🐱", title: "Tanışalım mı?", subtitle: "Bence Çok İyi Anlaşırız." },
+      { emoji: "😿", title: "Emin misin?", subtitle: "Bir Şans Ver Bence." },
+      { emoji: "🐻", title: "Gerçekten mi?", subtitle: "Çok Güzel Anlaşırdık Oysa..." },
+      { emoji: "😾", title: "Nazlanmaa", subtitle: "Evet de artık." },
+      { emoji: "🐶", title: "Sanırım başka şansın yokk", subtitle: "Bu kadar uğraş sonucu eveti hakettim bence." }
+    ];
+
+    let noCount = 0;
+    let yesScale = 1;
+
+    const visual = document.getElementById("visual");
+    const title = document.getElementById("title");
+    const subtitle = document.getElementById("subtitle");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const actions = document.getElementById("actions");
+
+    function renderStep() {
+      const idx = Math.min(noCount, steps.length - 1);
+      visual.textContent = steps[idx].emoji;
+      title.textContent = steps[idx].title;
+      subtitle.textContent = steps[idx].subtitle;
+
+      visual.classList.remove("pop");
+      void visual.offsetWidth;
+      visual.classList.add("pop");
+    }
+
+    noBtn.addEventListener("click", () => {
+      noCount++;
+      yesScale = Math.min(yesScale + 0.22, 2.4);
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      if (noCount >= 3) {
+        const maxX = Math.max(40, window.innerWidth - 160);
+        const maxY = Math.max(40, window.innerHeight - 120);
+        noBtn.style.position = "fixed";
+        noBtn.style.left = `${Math.random() * maxX}px`;
+        noBtn.style.top = `${Math.random() * maxY}px`;
+      }
+
+      renderStep();
+    });
+
+    yesBtn.addEventListener("click", () => {
+      noBtn.remove();
+      yesBtn.style.transform = "scale(1)";
+      visual.textContent = "🎉";
+      visual.classList.add("celebrate");
+      title.textContent = "Harika!";
+      subtitle.textContent = "Tanışacağımıza çok sevindim.";
+      actions.innerHTML = `<button id="resetBtn" type="button" style="background:#7c5cff;color:#fff;">Baştan Gör</button>`;
+      document.getElementById("resetBtn").addEventListener("click", () => location.reload());
+    });
+  </script>
+</body>
+</html>
